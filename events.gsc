@@ -5,21 +5,6 @@
  * An event handling system for GSC, enabling bind/emit style
  * communication between scripts using threaded listeners.
  * ==================================================================
- * Copyright (c) 2026 Budiworld 🍌
- * This script is part of a custom event system library.
- *
- * Permission is granted to use, modify, and include this
- * code in both personal and public projects, provided that
- * the original copyright notice and this permission notice
- * remain intact in all copies or substantial portions of the
- * software.
- *
- * You are NOT required to open-source your entire project,
- * but you MUST retain this notice if this script is used.
- *
- * This software is provided "as is", without warranty of any
- * kind, express or implied.
- * ==================================================================
  * API Reference (refer to each function implementation for detailed documentation and usage)
  *
  * Core API:
@@ -71,6 +56,16 @@
 #define event_listeners level._event_listeners
 #define event_id level._event_id
 
+/*
+ * bind(event, callback) Binds a callback to an event
+ *
+ * Params:
+ *   event - The event name
+ *   callback - The function to call when the event is emitted
+ *
+ * Returns:
+ *   The ID of the bound event listener
+ */
 bind(event, callback) {
     id = _next_id();
 
@@ -85,14 +80,34 @@ bind(event, callback) {
     return id;
 }
 
+/*
+ * bind_once(event, callback) Binds a callback to an event that will only be called once
+ *
+ * Params:
+ *   event - The event name
+ *   callback - The function to call when the event is emitted
+ */
 bind_once(event, callback) {
     level thread _create_once_event_handler(event, callback);
 }
 
+/*
+ * emit(event, ...args) Emits an event with optional arguments
+ *
+ * Params:
+ *   event - The event name
+ *   ...args - Optional arguments to pass to the callback
+ */
 emit(event, a, b, c, d, e, f, g, h, i, j, k, l, m, n) {
     level notify(event, a, b, c, d, e, f, g, h, i, j, k, l, m, n);
 }
 
+/*
+ * off(id) Turns off an event listener by its ID
+ *
+ * Params:
+ *   id - The ID of the event listener to turn off
+ */
 off(id) {
     if (!isdefined(event_listeners)) {
         return;
@@ -109,6 +124,7 @@ off(id) {
     }
 }
 
+// _create_event(event, callback, t, id) Creates an event structure
 _create_event(event, callback, t, id) {
     ev = spawnstruct();
     ev.id = id;
@@ -118,6 +134,7 @@ _create_event(event, callback, t, id) {
     return ev;
 }
 
+// _next_id() Generates the next unique ID for an event listener
 _next_id() {
     if (!isdefined(event_id)) {
         event_id = 0;
@@ -127,6 +144,7 @@ _next_id() {
     return id;
 }
 
+// _create_event_handler(event, callback, id) Creates an event handler
 _create_event_handler(event, callback, id) {
     level endon("game_ended");
     self endon("event_off_" + id);
@@ -136,6 +154,7 @@ _create_event_handler(event, callback, id) {
     }   
 }
 
+// _create_once_event_handler(event, callback) Creates a one-time event handler
 _create_once_event_handler(event, callback) {
     level endon("game_ended");
     for (;;) {
